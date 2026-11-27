@@ -1,11 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    <H1>DELET_BOOK 📖/H1>
-</body>
-</html>
+{% extends 'base.html' %}
+{% block title %}Delete book{% endblock %}
+{% block content %}
+<h1>Delete book</h1>
+<p>Delete “{{ book.title }}”?</p>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Delete</button>
+</form>
+<a href="{% url 'detail_book' book.id %}">Cancel</a>
+{% endblock %}

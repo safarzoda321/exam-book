@@ -1,64 +1,56 @@
-from django.shortcuts import render ,redirect , get_object_or_404
-from .models import Author , Book
+from django.shortcuts import get_object_or_404, redirect, render
+
+from .forms import AuthorForm, BookForm
+from .models import Author, Book
+
 
 def home(request):
-    render(request , 'main/home.html')
+    return render(request, 'home.html')
 
 
 def author_l(request):
     authors = Author.objects.all()
+    return render(request, 'read_author.html', {'authors': authors})
 
-    return render(request , 'main/author_l.html' , {'authors' : authors})
 
 def author_creat(request):
-    if request.method == 'POST':
-        firs_name = request.POST.get('first_name')
-        last_name = request.POST.get('last_name')
-        birth = request.POST.get('birth')
-
-        Author.objects.create( firs_name = firs_name , last_name = last_name , birth = birth)
+    form = AuthorForm(request.POST if request.method == 'POST' else None)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
         return redirect('author_l')
-    return render(request , 'main/creat_author.html')
+    return render(request, 'cread_author.html', {'form': form})
 
 
 def book_l(request):
-    books = Book.objects.all()
-    return render(request , 'main/book_l.html' , {'books':books})
+    books = Book.objects.select_related('author').all()
+    return render(request, 'read_book.html', {'books': books})
 
-def detail_book(request , id):
-    book = get_object_or_404(Book,id=id)
-    return render(request , 'detail_book.html' , {'book':book})
+
+def detail_book(request, id):
+    book = get_object_or_404(Book, id=id)
+    return render(request, 'detail_book.html', {'book': book})
+
 
 def cread_book(request):
-    authors = Author.objects.all()
-    if request.method == 'POST':
-        title = request.POST.get('title')
-        description = request.POST.get('description')
-        pages = request.POST.get('pages')
-        price = request.POST.get('price')
-        author_id = request.POST.get('author')
-        Book.objects.create(title = title , description = description , pages = pages , price = price)
+    form = BookForm(request.POST if request.method == 'POST' else None)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
         return redirect('book_l')
-    return render(request , 'main/creat_book,html')
+    return render(request, 'cread_book.html', {'form': form})
 
-def update_book(request , id):
-    book = get_object_or_404(Book,id=id)
-    authors = Author.objects.all()
-    if request.method == 'POST':
-        title = request.POST.get('title')
-        description = request.POST.get('description')
-        pages = request.POST.get('pages')
-        price = request.POST.get('price')
-        author_id = request.POST.get('author')
-        Book.objects.create(title = title , description = description , pages = pages , price = price  )
-        book.save()
+
+def update_book(request, id):
+    book = get_object_or_404(Book, id=id)
+    form = BookForm(request.POST if request.method == 'POST' else None, instance=book)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
         return redirect('book_l')
-    return render(request , 'main/update_book.html')
+    return render(request, 'update_book.html', {'form': form, 'book': book})
 
 
-def delet_book(request , id):
-    book = get_object_or_404(Book , id = id)
+def delet_book(request, id):
+    book = get_object_or_404(Book, id=id)
     if request.method == 'POST':
         book.delete()
         return redirect('book_l')
-    return render(request , 'main/delet_book.html')
+    return render(request, 'delet_book.html', {'book': book})

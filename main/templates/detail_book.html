@@ -1,11 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    <H1>DETAILS_BOOK 📖</H1>
-</body>
-</html>
+{% extends 'base.html' %}
+{% block title %}{{ book.title }}{% endblock %}
+{% block content %}
+<h1>{{ book.title }}</h1>
+<p>Author: {{ book.author.first_name }} {{ book.author.last_name }}</p>
+<div>{{ book.description|linebreaks }}</div>
+<p>Pages: {{ book.pages }}</p>
+<p>Price: {{ book.price }}</p>
+<a href="{% url 'update_book' book.id %}">Edit</a>
+<a href="{% url 'delet_book' book.id %}" style="border:none color(blue)">Delete</a>
+{% endblock %}
